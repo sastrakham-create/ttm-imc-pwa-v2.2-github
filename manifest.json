@@ -1,0 +1,24 @@
+{
+  "name": "TTM-IMC Care v2.2 | ระบบดูแลผู้ป่วยระยะกลางแพทย์แผนไทย",
+  "short_name": "TTM-IMC",
+  "description": "เว็บแอป PWA ดูแลผู้ป่วยระยะกลาง (IMC) แพทย์แผนไทย ครบ NIHSS-T 11 ข้อ, Modified Water Swallow Wizard และแผนผังจุดกด SVG โต้ตอบได้ รพ.พังโคน",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f0fdfa",
+  "theme_color": "#0f766e",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

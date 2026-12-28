@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>TTM-IMC Care v2.2 | ระบบดูแลผู้ป่วยระยะกลางแพทย์แผนไทย</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./assets/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./assets/icons/icon-192.png" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img src="./assets/icons/icon-192.png" alt="TTM-IMC Logo" />
+        <div>
+          <h1>TTM-IMC Care <small style="font-size:0.7rem;color:#fde68a;">v2.2</small></h1>
+          <p>ดูแลผู้ป่วยระยะกลางแพทย์แผนไทย • รพ.พังโคน</p>
+        </div>
+      </div>
+      <div class="mode-toggle">
+        <button class="mode-btn active" id="btnModeStaff" onclick="setAppMode('staff')">เจ้าหน้าที่</button>
+        <button class="mode-btn" id="btnModePublic" onclick="setAppMode('public')">ประชาชน/ญาติ</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" id="staffView">
+    <!-- TAB 1: DASHBOARD & KPI -->
+    <section class="tab-panel active" id="tab-dashboard">
+      <div class="grid grid-4" style="margin-bottom:12px;">
+        <div class="kpi-box">
+          <div class="kpi-label">ผู้ป่วย IMC ทั้งหมด (B)</div>
+          <div class="kpi-val" id="kpiTotalB">0</div>
+          <div class="kpi-sub">I60–I69 / TBI / SCI / HF</div>
+        </div>
+        <div class="kpi-box green">
+          <div class="kpi-label">ผ่านเกณฑ์ 43 แฟ้ม (A)</div>
+          <div class="kpi-val" id="kpiPassA">0</div>
+          <div class="kpi-sub">ครบ 3 เงื่อนไขใน 6 เดือน</div>
+        </div>
+        <div class="kpi-box gold">
+          <div class="kpi-label">ความครอบคลุมเป้า 25%</div>
+          <div class="kpi-val" id="kpiPct">0%</div>
+          <div class="progress-wrap"><div class="progress-bar" id="kpiPctBar" style="width:0%"></div></div>
+          <div class="kpi-sub">ประเทศ 12.47% | เขต 8: 14.28%</div>
+        </div>
+        <div class="kpi-box red">
+          <div class="kpi-label">ภารกิจของขวัญปีใหม่ 2570</div>
+          <div class="kpi-val" id="kpiGift">0 / 3</div>
+          <div class="progress-wrap"><div class="progress-bar gold" id="kpiGiftBar" style="width:0%"></div></div>
+          <div class="kpi-sub">1–31 ม.ค. 2570 (ขั้นต่ำ 3 ราย)</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>ทะเบียนผู้ป่วย IMC & Golden Period 6 เดือน</span>
+          <button class="btn btn-primary btn-sm" onclick="switchTab('safety')">+ รับผู้ป่วยใหม่</button>
+        </h2>
+        <div class="form-grid" style="margin-bottom:10px;">
+          <input type="text" id="searchPatient" placeholder="ค้นหาชื่อ หรือ HN..." oninput="renderPatientTable()" />
+          <select id="filterMode" onchange="renderPatientTable()">
+            <option value="">ทุกประเภทบริการ (IPD/OPD/เยี่ยมบ้าน)</option>
+            <option value="IPD">IPD (Intermediate Bed/Ward)</option>
+            <option value="OPD">OPD Base Program</option>
+            <option value="Home">เยี่ยมบ้าน/ชุมชน</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>HN / ชื่อ-สกุล</th>
+                <th>โรค & รหัส</th>
+                <th>Golden Period</th>
+                <th>BI ล่าสุด</th>
+                <th>สถานะ KPI</th>
+                <th>จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="patientTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>ลิงก์ระบบส่วนกลาง (DTAM)</h2>
+        <div class="check-group">
+          <a class="btn btn-outline btn-sm" href="https://dtam-tpd.github.io/IMC/" target="_blank" rel="noopener">ระบบข้อมูล IMC กรมการแพทย์แผนไทยฯ</a>
+          <a class="btn btn-outline btn-sm" href="https://mooc.dtam.moph.go.th/" target="_blank" rel="noopener">อบรมเพิ่มพูนทักษะ DTAM MOOC</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SAFETY GATE -->
+    <section class="tab-panel" id="tab-safety">
+      <div class="card">
+        <h2>ลงทะเบียนผู้ป่วย IMC & คัดกรองความปลอดภัย (Safety Gate)</h2>
+        <div class="form-grid">
+          <div><label>HN</label><input id="ptHn" placeholder="เช่น 6900123" /></div>
+          <div><label>ชื่อ-สกุลผู้ป่วย</label><input id="ptName" placeholder="ชื่อ นามสกุล" /></div>
+          <div>
+            <label>กลุ่มโรค IMC</label>
+            <select id="ptGroup">
+              <option value="Stroke">Stroke (โรคหลอดเลือดสมอง)</option>
+              <option value="TBI">TBI (บาดเจ็บสมอง)</option>
+              <option value="SCI">SCI (บาดเจ็บไขสันหลัง)</option>
+              <option value="HF">Hip Fracture (กระดูกสะโพกหัก)</option>
+            </select>
+          </div>
+          <div><label>รหัส ICD-10 (แผนปัจจุบัน)</label><select id="ptIcd10"></select></div>
+          <div><label>รหัส ICD-10-TTM</label><select id="ptIcdTTM"></select></div>
+          <div><label>วันเกิดโรค (Onset Date)</label><input type="date" id="ptOnset" /></div>
+          <div>
+            <label>ประเภทบริการ</label>
+            <select id="ptServiceMode" onchange="checkSafetyGate()">
+              <option value="IPD">IPD (เกณฑ์ BP ≤ 180/110)</option>
+              <option value="OPD">OPD / เยี่ยมบ้าน (เกณฑ์ BP ≤ 160/100)</option>
+            </select>
+          </div>
+          <div>
+            <label>สิทธิการรักษา</label>
+            <select id="ptRight">
+              <option value="UCS">บัตรทอง (UCS - คิดเป็น Point)</option>
+              <option value="CSMBS">เบิกจ่ายตรงข้าราชการ (คิดเป็นบาท)</option>
+              <option value="SSS">ประกันสังคม / อื่นๆ</option>
+            </select>
+          </div>
+          <div>
+            <label>รพ.สต. / พื้นที่รับผิดชอบ</label>
+            <input id="ptPcu" placeholder="เช่น รพ.สต.แร่ / คปสอ.พังโคน" />
+          </div>
+        </div>
+
+        <h3>ตรวจสัญญาณชีพ & ผลแล็บก่อนทำหัตถการ</h3>
+        <div class="form-grid">
+          <div><label>SBP (mmHg)</label><input type="number" id="vsSbp" placeholder="120" oninput="checkSafetyGate()" /></div>
+          <div><label>DBP (mmHg)</label><input type="number" id="vsDbp" placeholder="80" oninput="checkSafetyGate()" /></div>
+          <div><label>ชีพจร PR (ครั้ง/นาที)</label><input type="number" id="vsPr" placeholder="76" oninput="checkSafetyGate()" /></div>
+          <div><label>การหายใจ RR</label><input type="number" id="vsRr" placeholder="20" oninput="checkSafetyGate()" /></div>
+          <div><label>อุณหภูมิ T (°C)</label><input type="number" step="0.1" id="vsTemp" placeholder="36.5" oninput="checkSafetyGate()" /></div>
+          <div><label>SpO₂ (%)</label><input type="number" id="vsSpo2" placeholder="98" oninput="checkSafetyGate()" /></div>
+          <div><label>DTX (mg%)</label><input type="number" id="vsDtx" placeholder="110" oninput="checkSafetyGate()" /></div>
+          <div><label>INR (กรณีทาน Warfarin)</label><input type="number" step="0.1" id="vsInr" placeholder="2.0" oninput="checkSafetyGate()" /></div>
+          <div><label>Platelet (เซลล์/ลบ.มม.)</label><input type="number" id="vsPlt" placeholder="200000" oninput="checkSafetyGate()" /></div>
+        </div>
+
+        <h3>ธงความเสี่ยง & ข้อห้ามเฉพาะจุด (รวมเกณฑ์ห้ามนวดท้อง)</h3>
+        <div class="check-group">
+          <label class="check-chip"><input type="checkbox" id="chkAbdBlock" onchange="checkSafetyGate()" /> AAA / UGI Bleeding / โรคหัวใจ-AF / โรคในช่องท้อง / มะเร็ง (ห้ามนวดท้อง)</label>
+          <label class="check-chip"><input type="checkbox" id="chkWarfarin" onchange="checkSafetyGate()" /> ทาน Warfarin / Aspirin</label>
+          <label class="check-chip"><input type="checkbox" id="chkHemorrhagic" onchange="checkSafetyGate()" /> Hemorrhagic Stroke (Keep BP ≤140/90)</label>
+          <label class="check-chip"><input type="checkbox" id="chkMdr" onchange="checkSafetyGate()" /> ติดเชื้อ MDR / โรคติดต่อควบคุมไม่ได้</label>
+          <label class="check-chip"><input type="checkbox" id="chkPreg" onchange="checkSafetyGate()" /> ตั้งครรภ์ / อายุ &lt; 15 ปี</label>
+          <label class="check-chip"><input type="checkbox" id="chkRedSym" onchange="checkSafetyGate()" /> เจ็บอก / หอบ / ซึม / ชัก / สงสัย DVT / BE FAST+</label>
+        </div>
+
+        <div id="safetyAlertBox"></div>
+
+        <h3>ความบกพร่องที่สำคัญ 7 ด้าน (Impairments)</h3>
+        <div class="check-group" id="impairmentGroup">
+          <label class="check-chip"><input type="checkbox" value="กลืนลำบาก" /> 1. กลืนลำบาก</label>
+          <label class="check-chip"><input type="checkbox" value="สื่อสาร/พูดไม่ชัด" /> 2. สื่อสาร/พูดไม่ชัด</label>
+          <label class="check-chip"><input type="checkbox" value="การเคลื่อนไหว" /> 3. เคลื่อนไหว</label>
+          <label class="check-chip"><input type="checkbox" value="การรับรู้" /> 4. การรับรู้ (MMSE)</label>
+          <label class="check-chip"><input type="checkbox" value="กิจวัตรประจำวัน" /> 5. ADL</label>
+          <label class="check-chip"><input type="checkbox" value="ระบบขับถ่ายอุจจาระ" /> 6. ขับถ่ายอุจจาระ</label>
+          <label class="check-chip"><input type="checkbox" value="ระบบปัสสาวะ" /> 7. ขับถ่ายปัสสาวะ</label>
+        </div>
+
+        <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="savePatient()">บันทึกผู้ป่วยและไปประเมินอาการ →</button>
+          <button class="btn btn-outline" onclick="clearForm()">ล้างฟอร์ม</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ASSESSMENT -->
+    <section class="tab-panel" id="tab-assess">
+      <div class="card">
+        <h2>
+          <span>แบบประเมินอาการผู้ป่วย IMC</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <span class="badge badge-teal" id="biBadge">BI: 0/20</span>
+            <span class="badge badge-green" id="nihssBadge">NIHSS-T: 0/42</span>
+          </div>
+        </h2>
+        <div class="form-grid" style="margin-bottom:10px;">
+          <div>
+            <label>เลือกผู้ป่วยที่ต้องการประเมิน</label>
+            <select id="assessPatientSelect" onchange="loadAssessmentToUI()"></select>
+          </div>
+          <div>
+            <label>รอบการประเมิน (Milestone)</label>
+            <select id="assessMilestone">
+              <option value="Admit">แรกรับ (Admit)</option>
+              <option value="5d">ครบ 5 วัน</option>
+              <option value="DC">จำหน่าย (D/C)</option>
+              <option value="1M">ติดตาม 1 เดือน</option>
+              <option value="3M">ติดตาม 3 เดือน</option>
+              <option value="6M">ติดตาม 6 เดือน</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Assessment Sub-Tabs -->
+        <div class="sub-tabs">
+          <button class="sub-tab active" data-sub="bi" onclick="switchAssessSubTab('bi')">1. Barthel Index & แผนไทย</button>
+          <button class="sub-tab" data-sub="nihss" onclick="switchAssessSubTab('nihss')">2. NIHSS-T (เต็ม 11 ข้อ)</button>
+          <button class="sub-tab" data-sub="swallow" onclick="switchAssessSubTab('swallow')">3. ประเมินการกลืน (Swallow Wizard)</button>
+        </div>
+
+        <!-- SUB-TAB 1: BARTHEL + MOTOR POWER + TTM -->
+        <div class="sub-panel active" id="sub-bi">
+          <div id="barthelContainer" class="grid grid-2"></div>
+
+          <h3>Motor Power (Grade 0–5)</h3>
+          <div class="form-grid">
+            <div><label>แขนขวา (Rt Arm)</label><select id="mpRArm" onchange="updateCdssRecommendations()"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option><option>0</option></select></div>
+            <div><label>แขนซ้าย (Lt Arm)</label><select id="mpLArm" onchange="updateCdssRecommendations()"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option><option>0</option></select></div>
+            <div><label>ขาขวา (Rt Leg)</label><select id="mpRLeg" onchange="updateCdssRecommendations()"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option><option>0</option></select></div>
+            <div><label>ขาซ้าย (Lt Leg)</label><select id="mpLLeg" onchange="updateCdssRecommendations()"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option><option>0</option></select></div>
+          </div>
+
+          <h3>กล้ามเนื้อมัดเล็ก & อาการเฉพาะ (ซิงค์อัตโนมัติกับ NIHSS-T & Swallow Wizard)</h3>
+          <div class="form-grid">
+            <div>
+              <label>Facial Palsy (0–3)</label>
+              <select id="asFacial" onchange="updateCdssRecommendations()">
+                <option value="0">0 - ปกติ</option>
+                <option value="1">1 - อ่อนแรงเล็กน้อย</option>
+                <option value="2">2 - อ่อนแรงมาก</option>
+                <option value="3">3 - ขยับไม่ได้เลย</option>
+              </select>
+            </div>
+            <div>
+              <label>Dysarthria พูดไม่ชัด (0–2)</label>
+              <select id="asDysarthria" onchange="updateCdssRecommendations()">
+                <option value="0">0 - พูดชัดปกติ</option>
+                <option value="1">1 - พูดไม่ชัดเล็กน้อย-ปานกลาง</option>
+                <option value="2">2 - พูดไม่ชัดมาก/ไม่พูด</option>
+              </select>
+            </div>
+            <div>
+              <label>การกลืน (Modified Water Test)</label>
+              <select id="asSwallow" onchange="updateCdssRecommendations()">
+                <option value="pass">ผ่าน (Regular Diet)</option>
+                <option value="soft">ไม่ผ่าน 90 ml (Diet Mod.)</option>
+                <option value="fail">ไม่ผ่าน 5 ml / On NG Tube</option>
+              </select>
+            </div>
+            <div>
+              <label>ภาวะมือหงิก-เท้าหุ้ม (ลมอหิงคาวาต)</label>
+              <select id="asSpasticity" onchange="updateCdssRecommendations()">
+                <option value="no">ไม่มีภาวะเกร็งมือหงิก-เท้าหุ้ม</option>
+                <option value="yes">มีภาวะเกร็งมือหงิก / เท้าหุ้ม</option>
+              </select>
+            </div>
+            <div>
+              <label>อาการท้องผูก</label>
+              <select id="asConstip">
+                <option value="no">ขับถ่ายปกติ</option>
+                <option value="yes">มีอาการท้องผูก</option>
+              </select>
+            </div>
+            <div>
+              <label>Pain Score (0–10)</label>
+              <input type="number" id="asPain" min="0" max="10" value="0" />
+            </div>
+          </div>
+
+          <h3>การตรวจร่างกายแพทย์แผนไทย & ชีพจรตรีธาตุ</h3>
+          <div class="form-grid">
+            <div>
+              <label>ชนิดอัมพฤกษ์/อัมพาต (วัดส้นเท้า)</label>
+              <select id="ttmType">
+                <option value="ชนิดอ่อน (ข้างที่เป็นยาว)">ชนิดอ่อน (ส้นเท้าข้างที่เป็นยาว)</option>
+                <option value="ชนิดแข็ง (ข้างที่เป็นสั้น)">ชนิดแข็ง (ส้นเท้าข้างที่เป็นสั้น)</option>
+              </select>
+            </div>
+            <div>
+              <label>ชีพจรข้อมือ-ข้อเท้า</label>
+              <select id="ttmPulseSync">
+                <option value="สัมพันธ์กัน">สัมพันธ์กัน</option>
+                <option value="ไม่สัมพันธ์กัน (เฝ้าระวังลมชิวหาสดมภ์)">ไม่สัมพันธ์กัน</option>
+              </select>
+            </div>
+            <div>
+              <label>ชีพจรตรีธาตุเด่น</label>
+              <select id="ttmTridosha">
+                <option value="วาตะ (งูเลื้อย)">วาตะ (นิ้วชี้ - งูเลื้อย)</option>
+                <option value="ปิตตะ (กบกระโดด)">ปิตตะ (นิ้วกลาง - กบกระโดด)</option>
+                <option value="เสมหะ (หงส์บิน)">เสมหะ (นิ้วนาง - หงส์บิน)</option>
+              </select>
+            </div>
+            <div>
+              <label>ข้อไหล่หลุดหลวม (ซม.)</label>
+              <input type="number" step="0.5" id="ttmShoulder" value="0" />
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-TAB 2: FULL NIHSS-T (11 ITEMS) -->
+        <div class="sub-panel" id="sub-nihss">
+          <div class="alert alert-success" style="margin-top:0;">
+            <strong>NIH Stroke Scale - Thai version (ศิริราช 11 หัวข้อ / คะแนนเต็ม 42):</strong> ข้อ 4 (ใบหน้า) และข้อ 10 (การออกเสียง) จะซิงค์เข้าสู่แผนรักษา CDSS แพทย์แผนไทยอัตโนมัติ
+          </div>
+          <div id="nihssContainer"></div>
+        </div>
+
+        <!-- SUB-TAB 3: MODIFIED WATER SWALLOW WIZARD -->
+        <div class="sub-panel" id="sub-swallow">
+          <div class="alert alert-warning" style="margin-top:0;">
+            <strong>Modified Water Swallow Test (แนวทาง รพ.พุนพิน):</strong> ประเมินทีละขั้นตั้งแต่ความพร้อม → กลืนน้ำลาย → น้ำ 5 ml ×3 → น้ำ 90 ml → อาหารมื้อแรก
+          </div>
+          <div id="swallowWizardBox"></div>
+        </div>
+
+        <div style="margin-top:14px;">
+          <button class="btn btn-primary" onclick="saveAssessment()">บันทึกผลประเมินทั้งหมด (BI + NIHSS-T + การกลืน) → ไปแผนรักษา CDSS</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: TREATMENT CDSS + INTERACTIVE SVG MAPS + 6 PROTOCOLS -->
+    <section class="tab-panel" id="tab-treat">
+      <div class="card">
+        <h2>ระบบช่วยตัดสินใจการรักษา (TTM CDSS Protocol)</h2>
+        <div id="cdssBanner"></div>
+        <div class="grid grid-2">
+          <div>
+            <h3>หัตถการที่แนะนำ & รหัส 43 แฟ้ม</h3>
+            <div id="procChecklist" class="check-group" style="flex-direction:column; align-items:stretch;"></div>
+          </div>
+          <div>
+            <h3>ตำรับยาสมุนไพรที่แนะนำตามระยะโรค</h3>
+            <div id="herbRecommendations"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>คู่มือหัตถการภาคปฏิบัติ & แผนผังจุดกด SVG โต้ตอบได้</h2>
+        <div class="timer-bar">
+          <span>⏱️ จับเวลากดจุด:</span>
+          <span class="timer-display" id="timerDisplay">00s</span>
+          <button class="btn btn-gold btn-sm" onclick="startTimer(15)">15 วิ</button>
+          <button class="btn btn-gold btn-sm" onclick="startTimer(30)">30 วิ</button>
+          <button class="btn btn-gold btn-sm" onclick="startTimer(45)">45 วิ</button>
+          <button class="btn btn-gold btn-sm" onclick="startTimer(60)">60 วิ</button>
+          <button class="btn btn-outline btn-sm" onclick="stopTimer()">หยุด</button>
+        </div>
+
+        <!-- Interactive SVG Diagram Switcher -->
+        <div class="proto-tabs">
+          <button class="proto-tab map-switch-btn active" data-map="face" onclick="renderSvgMapPanel('face')">🗺️ แผนผังใบหน้า-คอด้านหน้า</button>
+          <button class="proto-tab map-switch-btn" data-map="abdomen" onclick="renderSvgMapPanel('abdomen')">🗺️ แผนผังจุดท้อง (สุมนา/อันตพฤก)</button>
+          <button class="proto-tab map-switch-btn" data-map="foot" onclick="renderSvgMapPanel('foot')">🦶 แผนผังจุดสะท้อนฝ่าเท้า</button>
+        </div>
+        <div id="svgMapArea"></div>
+
+        <h3>เช็กลิสต์หัตถการแยกกลุ่มอาการ</h3>
+        <div class="proto-tabs" id="protoTabs">
+          <button class="proto-tab active" data-proto="rehab19" onclick="renderProtocol('rehab19')">นวดฟื้นฟู (19 ลำดับ)</button>
+          <button class="proto-tab" data-proto="dysphagia" onclick="renderProtocol('dysphagia')">กลืนลำบาก (19 จุด+ดึงลิ้น)</button>
+          <button class="proto-tab" data-proto="dysarthria" onclick="renderProtocol('dysarthria')">พูดไม่ชัด (11 จุด+ดึงลิ้น)</button>
+          <button class="proto-tab" data-proto="facial" onclick="renderProtocol('facial')">อัมพาตใบหน้า (11 ขั้น)</button>
+          <button class="proto-tab" data-proto="ahingkhawat" onclick="renderProtocol('ahingkhawat')">ลมอหิงคาวาต/ท้องผูก</button>
+          <button class="proto-tab" data-proto="reflexology" onclick="renderProtocol('reflexology')">กดจุดสะท้อนเท้า (9 กลุ่ม)</button>
+        </div>
+
+        <div id="protocolContent"></div>
+      </div>
+
+      <div class="card">
+        <h2>บันทึกหัตถการรายวัน & คำนวณเบิกจ่าย</h2>
+        <div class="form-grid">
+          <div><label>BP ก่อนทำหัตถการ</label><input id="txBpPre" placeholder="128/78" /></div>
+          <div><label>BP หลังทำหัตถการ</label><input id="txBpPost" placeholder="120/74" /></div>
+          <div><label>ผู้ปฏิบัติงาน / เลขใบประกอบวิชาชีพ</label><input id="txPractitioner" value="นายศาสตรา คำมุลตรี (พท.ว. 20396)" /></div>
+          <div><label>หมายเหตุ/ผลการตอบสนอง</label><input id="txNote" placeholder="ผู้ป่วยผ่อนคลาย กลืนดีขึ้น ยกแขนได้มากขึ้น" /></div>
+        </div>
+        <div id="reimbSummary" class="alert alert-success" style="margin-top:10px;">ประมาณการเบิกจ่ายครั้งนี้: 0 บาท / 0 Point</div>
+        <button class="btn btn-primary" onclick="saveTreatment()">บันทึกหัตถการ & อัปเดตผลงาน KPI</button>
+      </div>
+    </section>
+
+    <!-- TAB 5: BRIDGE & COC -->
+    <section class="tab-panel" id="tab-bridge">
+      <div class="card">
+        <h2>1-Click Copy สำหรับคีย์ลงระบบโรงพยาบาล & รพ.สต.</h2>
+        <div class="form-grid" style="margin-bottom:10px;">
+          <div>
+            <label>เลือกผู้ป่วย</label>
+            <select id="bridgePatientSelect" onchange="renderBridgeText()"></select>
+          </div>
+        </div>
+        <h3>HOSxP V4 (TTM Progress Note & แท็บแพทย์แผนไทย)</h3>
+        <div class="copy-box" id="boxHosxpV4"></div>
+        <button class="btn btn-outline btn-sm" onclick="copyText('boxHosxpV4')">คัดลอก HOSxP V4</button>
+
+        <h3>HOSxP V3 (ICD-10 / U-Code / หัตถการ 43 แฟ้ม)</h3>
+        <div class="copy-box" id="boxHosxpV3"></div>
+        <button class="btn btn-outline btn-sm" onclick="copyText('boxHosxpV3')">คัดลอก HOSxP V3</button>
+
+        <h3>JHCIS (รพ.สต. OPD / เยี่ยมบ้าน)</h3>
+        <div class="copy-box" id="boxJhcis"></div>
+        <button class="btn btn-outline btn-sm" onclick="copyText('boxJhcis')">คัดลอก JHCIS</button>
+
+        <h3>ใบส่งต่อ Smart COC / กลุ่ม LINE เครือข่าย รพ.สต.</h3>
+        <div class="copy-box" id="boxCoc"></div>
+        <button class="btn btn-gold btn-sm" onclick="copyText('boxCoc')">คัดลอกข้อความส่งต่อ COC / LINE</button>
+      </div>
+    </section>
+
+    <!-- TAB 6: EXPORT -->
+    <section class="tab-panel" id="tab-export">
+      <div class="card">
+        <h2>ส่งออกรายงาน & สำรองข้อมูล</h2>
+        <p style="font-size:0.85rem; color:var(--muted); margin-bottom:12px;">ข้อมูลทั้งหมดเก็บแบบ Offline-First บนอุปกรณ์ของคุณ (LocalStorage) รองรับการใช้งานตอนเยี่ยมบ้านที่ไม่มีสัญญาณอินเทอร์เน็ต</p>
+        <div class="check-group">
+          <button class="btn btn-primary" onclick="exportCSV()">Export รายงานผู้ป่วย & KPI (CSV UTF-8)</button>
+          <button class="btn btn-outline" onclick="exportJSON()">สำรองฐานข้อมูลทั้งหมด (JSON)</button>
+          <button class="btn btn-danger" onclick="resetDemoData()">รีเซ็ตข้อมูลตัวอย่าง</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>ข้อกำหนดรหัส 43 แฟ้ม (3 เงื่อนไขบังคับ)</h2>
+        <ul style="font-size:0.84rem; padding-left:18px; color:#334155;">
+          <li><strong>เงื่อนไขที่ 1:</strong> รหัสโรคหลักแผนปัจจุบัน <code>I60–I69</code> (นับคนไม่ซ้ำภายในไม่เกิน 6 เดือน ไม่นับจุดเริ่มจาก Z50.1/Z50.8/Z50.9)</li>
+          <li><strong>เงื่อนไขที่ 2:</strong> รหัสวินิจฉัยแผนไทย <code>U61.0–U61.19</code> (หรือแผนจีน <code>U78.110–U78.117</code>)</li>
+          <li><strong>เงื่อนไขที่ 3:</strong> รหัสหัตถการแผนไทย <code>100-77-00</code> ถึง <code>999-78-88</code> (เช่น <code>900-78-11</code>, <code>200-78-00</code>, <code>200-78-01</code>) หรือคู่กับยาสมุนไพรหมวด 41/42</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <!-- PUBLIC / CAREGIVER VIEW -->
+  <main class="container" id="publicView" style="display:none;">
+    <div class="card">
+      <h2>สิทธิการรักษา & อัตราเบิกจ่าย (ของขวัญปีใหม่ พ.ศ. 2570)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>รายการบริการ</th><th>สิทธิข้าราชการ</th><th>สิทธิบัตรทอง (UCS)</th></tr></thead>
+          <tbody>
+            <tr><td>นวด + ประคบสมุนไพร</td><td>250 บาท</td><td>250 Point</td></tr>
+            <tr><td>นวดฟื้นฟู / นวดรักษา</td><td>200 บาท</td><td>200 Point</td></tr>
+            <tr><td>ประคบสมุนไพร</td><td>150 บาท</td><td>150 Point</td></tr>
+            <tr><td>อบสมุนไพร</td><td>120 บาท</td><td>120 Point</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <h2>แผนผังกดจุดสะท้อนเท้าสำหรับญาติและผู้ดูแล (แตะที่จุดหรือเลือกอาการ)</h2>
+      <div class="alert alert-warning">
+        <strong>ข้อควรระวังก่อนนวดเท้า:</strong> ความดัน 90/60–160/90 mmHg, ไม่มีไข้, INR &lt; 2, เว้นหลังอาหาร ≥ 1 ชม. และงดทำหากมีแผลเปิด เชื้อรา เส้นเลือดดำอักเสบ หรือกระดูกพรุนรุนแรง
+      </div>
+      <div id="publicFootMapArea"></div>
+    </div>
+    <div class="card">
+      <h2>การดูแลทั่วไป & สัญญาณเตือนฉุกเฉิน</h2>
+      <ul style="font-size:0.88rem; padding-left:18px; line-height:1.7;">
+        <li>หลีกเลี่ยงอาหารแสลง: ข้าวเหนียว หน่อไม้ ของหมักดอง เครื่องในสัตว์ อาหารรสเย็นจัด หวาน-มัน-เค็ม และแอลกอฮอล์</li>
+        <li>ไม่นอนทับแขนหรือขาข้างที่อ่อนแรง จัดหมอนรองข้อไหล่ให้กระชับ</li>
+        <li>ดื่มน้ำวันละ 8–10 แก้ว เพื่อป้องกันภาวะท้องผูก</li>
+        <li>หากพบอาการผิดปกติฉุกเฉิน <strong>(หน้าเบี้ยวฉับพลัน แขนขาอ่อนแรงลง พูดไม่ชัด ซึม ชัก หอบเหนื่อย)</strong> โทร <strong>1669</strong> ทันที</li>
+      </ul>
+    </div>
+  </main>
+
+  <div class="footer-credit">
+    พัฒนาโดย นายศาสตรา คำมุลตรี พท.ม. (พท.ว. 20396) • แพทย์แผนไทยปฏิบัติการ โรงพยาบาลพังโคน จ.สกลนคร
+  </div>
+
+  <nav class="bottom-nav" id="bottomNav">
+    <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')"><span class="ico">📊</span><span>KPI/รายชื่อ</span></button>
+    <button class="nav-btn" data-tab="safety" onclick="switchTab('safety')"><span class="ico">🛡️</span><span>คัดกรอง</span></button>
+    <button class="nav-btn" data-tab="assess" onclick="switchTab('assess')"><span class="ico">📋</span><span>ประเมิน</span></button>
+    <button class="nav-btn" data-tab="treat" onclick="switchTab('treat')"><span class="ico">🌿</span><span>รักษาCDSS</span></button>
+    <button class="nav-btn" data-tab="bridge" onclick="switchTab('bridge')"><span class="ico">🔗</span><span>คีย์/COC</span></button>
+    <button class="nav-btn" data-tab="export" onclick="switchTab('export')"><span class="ico">💾</span><span>ส่งออก</span></button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./js/cpg-data.js"></script>
+  <script src="./js/svg-maps.js"></script>
+  <script src="./js/clinical-tools.js"></script>
+  <script src="./js/app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
