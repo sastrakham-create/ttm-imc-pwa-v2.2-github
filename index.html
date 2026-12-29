@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f766e" />
-  <title>TTM-IMC Care v2.2 | ระบบดูแลผู้ป่วยระยะกลางแพทย์แผนไทย</title>
+  <title>TTM-IMC Care v2.3 | ระบบดูแลผู้ป่วยระยะกลางแพทย์แผนไทย</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./assets/icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./assets/icons/icon-192.png" />
-  <link rel="stylesheet" href="./css/style.css" />
+  <link rel="stylesheet" href="./css/style.css?v=2.3" />
 </head>
 <body>
   <header class="topbar">
@@ -16,7 +16,7 @@
       <div class="brand">
         <img src="./assets/icons/icon-192.png" alt="TTM-IMC Logo" />
         <div>
-          <h1>TTM-IMC Care <small style="font-size:0.7rem;color:#fde68a;">v2.2</small></h1>
+          <h1>TTM-IMC Care <small style="font-size:0.7rem;color:#fde68a;">v2.3</small></h1>
           <p>ดูแลผู้ป่วยระยะกลางแพทย์แผนไทย • รพ.พังโคน</p>
         </div>
       </div>
@@ -487,10 +487,10 @@
 
   <div class="toast" id="toast"></div>
 
-  <script src="./js/cpg-data.js"></script>
-  <script src="./js/svg-maps.js"></script>
-  <script src="./js/clinical-tools.js"></script>
-  <script src="./js/app.js"></script>
+  <script src="./js/cpg-data.js?v=2.3"></script>
+  <script src="./js/svg-maps.js?v=2.3"></script>
+  <script src="./js/clinical-tools.js?v=2.3"></script>
+  <script src="./js/app.js?v=2.3"></script>
   <script>
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});

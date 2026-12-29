@@ -1,13 +1,13 @@
-const CACHE_NAME = 'ttm-imc-pwa-v2.2';
+const CACHE_NAME = 'ttm-imc-pwa-v2.3';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './css/style.css',
-  './js/cpg-data.js',
-  './js/svg-maps.js',
-  './js/clinical-tools.js',
-  './js/app.js',
+  './css/style.css?v=2.3',
+  './js/cpg-data.js?v=2.3',
+  './js/svg-maps.js?v=2.3',
+  './js/clinical-tools.js?v=2.3',
+  './js/app.js?v=2.3',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png'
 ];
@@ -27,7 +27,14 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('fetch', event => {
+  if (event.request.method !== 'GET') return;
   event.respondWith(
-    caches.match(event.request).then(cached => cached || fetch(event.request).catch(() => caches.match('./index.html')))
+    fetch(event.request)
+      .then(response => {
+        const clone = response.clone();
+        caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone)).catch(() => {});
+        return response;
+      })
+      .catch(() => caches.match(event.request).then(cached => cached || caches.match('./index.html')))
   );
 });

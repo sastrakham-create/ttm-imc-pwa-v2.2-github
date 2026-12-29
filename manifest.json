@@ -1,5 +1,5 @@
 {
-  "name": "TTM-IMC Care v2.2 | ระบบดูแลผู้ป่วยระยะกลางแพทย์แผนไทย",
+  "name": "TTM-IMC Care v2.3 | ระบบดูแลผู้ป่วยระยะกลางแพทย์แผนไทย",
   "short_name": "TTM-IMC",
   "description": "เว็บแอป PWA ดูแลผู้ป่วยระยะกลาง (IMC) แพทย์แผนไทย ครบ NIHSS-T 11 ข้อ, Modified Water Swallow Wizard และแผนผังจุดกด SVG โต้ตอบได้ รพ.พังโคน",
   "start_url": "./index.html",

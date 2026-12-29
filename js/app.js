@@ -24,16 +24,19 @@ function initDemoData() {
 }
 
 function loadState() {
-  const raw = localStorage.getItem(STORAGE_KEY);
+  let raw = null;
+  try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) { raw = null; }
   if (raw) {
-    try { patients = JSON.parse(raw); } catch { patients = initDemoData(); }
+    try { patients = JSON.parse(raw); } catch (e) { patients = initDemoData(); }
   } else {
     patients = initDemoData();
     saveState();
   }
   if (patients.length > 0 && !activePatientId) activePatientId = patients[0].id;
 }
-function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(patients)); }
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(patients)); } catch (e) {}
+}
 
 function showToast(msg) {
   const el = document.getElementById('toast');
@@ -56,8 +59,11 @@ function setAppMode(mode) {
 function switchTab(tabId) {
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById('tab-' + tabId).classList.add('active');
-  document.querySelector(`.nav-btn[data-tab="${tabId}"]`).classList.add('active');
+  const targetPanel = document.getElementById('tab-' + tabId);
+  const targetBtn = document.querySelector(`.nav-btn[data-tab="${tabId}"]`);
+  if (targetPanel) targetPanel.classList.add('active');
+  if (targetBtn) targetBtn.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
   if (tabId === 'dashboard') renderDashboard();
   if (tabId === 'assess') { refreshPatientSelects(); loadAssessmentToUI(); }
   if (tabId === 'treat') { updateCdssRecommendations(); renderProtocol(currentProto); }
@@ -462,7 +468,20 @@ ADL ล่าสุด: ${p.biScore}/20 | NIHSS-T: ${p.nihssTotal ?? 0}/42 | ก
 }
 
 function copyText(id) {
-  navigator.clipboard.writeText(document.getElementById(id).textContent).then(() => showToast('คัดลอกข้อความเรียบร้อยแล้ว'));
+  const txt = document.getElementById(id).textContent;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => showToast('คัดลอกข้อความเรียบร้อยแล้ว')).catch(() => fallbackCopy(txt));
+  } else {
+    fallbackCopy(txt);
+  }
+}
+function fallbackCopy(txt) {
+  const ta = document.createElement('textarea');
+  ta.value = txt;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); showToast('คัดลอกข้อความเรียบร้อยแล้ว'); } catch (e) { showToast('กรุณาคัดลอกข้อความด้วยตนเอง'); }
+  document.body.removeChild(ta);
 }
 
 function exportCSV() {
@@ -471,12 +490,11 @@ function exportCSV() {
     p.hn, `"${p.name}"`, p.group, p.icd10, p.icdTTM, p.onset, p.serviceMode, `"${p.pcu}"`,
     p.biScore ?? 0, p.nihssTotal ?? 0, p.facial ?? 0, p.dysarthria ?? 0, p.swallow ?? '', p.spasticity ?? 'no', `"${(p.procsDone || []).join('|')}"`, p.kpiPass ? 'PASS' : 'PENDING'
   ].join(','));
-  const csv = '﻿' + [headers.join(','), ...rows].join('
-');
+  const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `ttm-imc-kpi-v22-${new Date().toISOString().split('T')[0]}.csv`;
+  a.download = `ttm-imc-kpi-v23-${new Date().toISOString().split('T')[0]}.csv`;
   a.click();
   showToast('ส่งออกไฟล์ CSV เรียบร้อย');
 }
@@ -485,7 +503,7 @@ function exportJSON() {
   const blob = new Blob([JSON.stringify(patients, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `ttm-imc-backup-v22-${new Date().toISOString().split('T')[0]}.json`;
+  a.download = `ttm-imc-backup-v23-${new Date().toISOString().split('T')[0]}.json`;
   a.click();
   showToast('สำรองข้อมูล JSON เรียบร้อย');
 }
